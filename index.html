@@ -401,6 +401,8 @@ footer{position:relative;z-index:5;text-align:center;padding:10px 0 90px;font-fa
 const D=document,root=D.documentElement,body=D.body,$=id=>D.getElementById(id);
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const IO='IntersectionObserver' in window;
+// visit analytics (GoatCounter): record a named action once per page load
+const sent={};function track(n){if(sent[n])return;sent[n]=1;try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:n,title:n,event:true})}catch(_){}}
 
 // shine mask uses the Ganesha image (set on the element itself, not on :root)
 D.querySelector('.shine').style.setProperty('--gm','url("'+D.querySelector('.ganesha-wrap img').src+'")');
@@ -480,7 +482,7 @@ addEventListener('click',e=>{if(e.target.closest('canvas,button,a,iframe,.swipe,
     const j0=Math.max(0,Math.floor((Math.min(ay,by)-r)/ch)),j1=Math.min(GY-1,Math.floor((Math.max(ay,by)+r)/ch));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*GX+i;if(grid[k])continue;const px=(i+.5)*cw,py=(j+.5)*ch;
       let t=((px-ax)*dx+(py-ay)*dy)/L;t=t<0?0:t>1?1:t;const ex=ax+t*dx-px,ey=ay+t*dy-py;if(ex*ex+ey*ey<=r*r){grid[k]=1;cleared++}}
-    if(!done&&cleared/(GX*GY)>.5){done=true;cv.classList.add('done');hint.textContent='♡ THERE WE ARE! ♡';const rc=cv.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,22)}}
+    if(!done&&cleared/(GX*GY)>.5){done=true;cv.classList.add('done');hint.textContent='♡ THERE WE ARE! ♡';track('scratched-photo');const rc=cv.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,22)}}
   let rect=null;
   function pos(e){return [e.clientX-rect.left,e.clientY-rect.top]}
   function scratch(p){const a=last||[p[0]-.1,p[1]];c.lineWidth=bw;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(p[0],p[1]);c.stroke();mark(a[0],a[1],p[0],p[1]);last=p}
@@ -503,7 +505,7 @@ addEventListener('click',e=>{if(e.target.closest('canvas,button,a,iframe,.swipe,
   kn.addEventListener('pointerdown',e=>{if(done)return;drag=true;measure();x0=e.clientX-p*max;try{kn.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   kn.addEventListener('pointermove',e=>{if(drag)set((e.clientX-x0)/max)});
   function end(){if(!drag)return;drag=false;
-    if(p>0.85){done=true;set(1,true);sw.classList.add('done');lbl.textContent='♡ SAVE THE DATE ♡';kn.textContent='♡';const r=dt.getBoundingClientRect();burst(r.left+r.width/2,r.top+Math.min(r.height,innerHeight)/2,24)}
+    if(p>0.85){done=true;set(1,true);sw.classList.add('done');lbl.textContent='♡ SAVE THE DATE ♡';track('revealed-date');kn.textContent='♡';const r=dt.getBoundingClientRect();burst(r.left+r.width/2,r.top+Math.min(r.height,innerHeight)/2,24)}
     else{const st=p,t0=performance.now();(function back(t){const k=Math.min(1,(t-t0)/260),e=1-Math.pow(1-k,3);set(st*(1-e),true);if(k<1&&!drag)requestAnimationFrame(back)})(t0)}}
   kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
 })();
@@ -533,10 +535,12 @@ addEventListener('click',e=>{if(e.target.closest('canvas,button,a,iframe,.swipe,
 
 // ---------- RSVP envelope ----------
 (function(){const env=$('env'),seal=$('seal'),link=$('rsvpLink'),hint=$('rsvpHint');let opened=false;
-  function openEnv(){if(opened)return;opened=true;const r=seal.getBoundingClientRect();env.classList.add('open');link.removeAttribute('tabindex');
+  function openEnv(){if(opened)return;opened=true;const r=seal.getBoundingClientRect();env.classList.add('open');track('opened-envelope');link.removeAttribute('tabindex');
     burst(r.left+r.width/2,r.top+r.height/2,22);
     setTimeout(()=>{hint.textContent='♡ CAN\'T WAIT TO SEE YOU ♡'},700)}
   seal.addEventListener('click',openEnv);
+  link.addEventListener('click',()=>track('clicked-rsvp'));
+  D.querySelector('a[href*="maps.app.goo.gl"]').addEventListener('click',()=>track('clicked-maps'));
   env.addEventListener('click',e=>{if(!e.target.closest('a'))openEnv()});
 })();
 
@@ -548,10 +552,12 @@ addEventListener('click',e=>{if(e.target.closest('canvas,button,a,iframe,.swipe,
 
 // ---------- open the invitation ----------
 $('openBtn').addEventListener('click',()=>{
-  body.classList.remove('locked');body.classList.add('opened');musicOn();
+  body.classList.remove('locked');body.classList.add('opened');musicOn();track('opened-invitation');
   setTimeout(()=>D.querySelectorAll('main section')[1].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),360);
 });
 })();
 </script>
+<!-- visit counter: change "nidishvarsh" here if your GoatCounter site has a different code -->
+<script data-goatcounter="https://nidishvarsh.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
